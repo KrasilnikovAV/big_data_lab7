@@ -1,0 +1,11 @@
+target/
+dist/
+outputs/
+.bsp/
+.idea/
+.metals/
+.scala-build/
+.DS_Store
+sbt
+__pycache__/
+*.pyc
