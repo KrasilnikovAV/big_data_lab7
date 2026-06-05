@@ -83,11 +83,18 @@ docker compose exec mysql mysql -ulab7 -plab7 big_data_lab7 \
 
 ## Локальная сборка Scala-витрины
 
+На macOS с Homebrew стоит запускать `sbt` на Java 17:
+
+```bash
+export JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home
+export PATH="$JAVA_HOME/bin:$PATH"
+```
+
 ```bash
 ./build_distribution.sh
 ```
 
-Скрипт автоматически скачает `sbt` wrapper, соберет fat-jar и создаст архив:
+Для локальной сборки нужен установленный `sbt`. Скрипт соберет fat-jar и создаст архив:
 
 ```text
 dist/big_data_lab7_datamart.zip
