@@ -10,7 +10,7 @@ from pyspark.ml import Pipeline
 from pyspark.ml.clustering import KMeans
 from pyspark.ml.evaluation import ClusteringEvaluator
 from pyspark.ml.feature import StandardScaler, VectorAssembler
-from pyspark.sql.functions import avg, col, count, current_timestamp, lit
+from pyspark.sql.functions import avg, count, current_timestamp, lit
 from schema_config import load_schema_config
 from spark_config import add_spark_arguments, build_spark_with_jdbc
 
@@ -32,9 +32,9 @@ class KMeansFromMartJob:
         self.spark = self.build_spark()
         try:
             mart_df = self.mysql.read_table(self.spark, self.args.source_table)
-            prepared_df = self.prepare_training_rows(mart_df)
-            rows_from_mart = prepared_df.count()
-            training_df = self.sample_training_rows(prepared_df)
+            training_source_df = self.select_training_rows(mart_df)
+            rows_from_mart = training_source_df.count()
+            training_df = self.sample_training_rows(training_source_df)
             rows_for_training = training_df.count()
             if rows_for_training < self.args.k:
                 raise ValueError(
@@ -67,16 +67,14 @@ class KMeansFromMartJob:
             config_path=self.args.spark_config,
         )
 
-    def prepare_training_rows(self, mart_df):
+    def select_training_rows(self, mart_df):
         missing = sorted(set(META_COLUMNS + FEATURE_COLUMNS) - set(mart_df.columns))
         if missing:
             raise ValueError(
                 f"Data mart table '{self.args.source_table}' is missing columns: {', '.join(missing)}"
             )
 
-        return mart_df.select(
-            *(META_COLUMNS + [col(feature).cast("double").alias(feature) for feature in FEATURE_COLUMNS])
-        )
+        return mart_df.select(*(META_COLUMNS + FEATURE_COLUMNS))
 
     def train(self, training_df):
         pipeline = Pipeline(
